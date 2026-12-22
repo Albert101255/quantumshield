@@ -28,9 +28,10 @@ In classical computing, bits are `0` or `1`. In BB84, Alice encodes each bit int
 6. **Sample Verification & QBER:** They publicly compare a random subset (default 25%) of the sifted key to calculate the **Quantum Bit Error Rate (QBER)**:
    $$\text{QBER} = \frac{\text{Mismatched Sampled Bits}}{\text{Total Sampled Bits}} \times 100\%$$
    All revealed verification bits are permanently discarded from the final key.
-7. **Intrusion Detection (11% Threshold):** Using the simplified Shor–Preskill reference threshold from the handbook:
+7. **Intrusion Detection (11% Threshold & 95% Wilson CI):** Using the simplified Shor–Preskill reference threshold from the handbook:
    - **QBER < 11.0%** → `ACCEPT / SAFE TO DISTILL`
    - **QBER ≥ 11.0%** → `ABORT / INTRUSION DETECTED` (boundary condition: exact `11.0%` triggers `ABORT`).
+   - A **95% Wilson score confidence interval** is also computed and displayed to illustrate finite-sample uncertainty; the educational verdict itself uses the observed QBER point estimate against 11.0% (whereas conservative finite-key QKD protocols compare the upper confidence bound).
 
 ---
 
@@ -45,7 +46,7 @@ flowchart LR
     Eve --> Bob["Bob 1-Shot Receiver"]
     Bob --> Auditor["Sifting & QBER Auditor"]
     API --> DB["SQLite History (Metadata Only)"]
-    API --> Mem["In-Memory OTP Session Key Store"]
+    API --> OTPStore["SQLite Sealed OTP Session Store (AES-256-GCM, 24h TTL)"]
 ```
 
 ---
@@ -74,6 +75,10 @@ Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests to 
 cd backend
 PYTHONPATH=. .venv/bin/pytest -v
 ```
+This runs both `tests/test_bb84.py` (protocol & API tests) and `tests/test_security.py` (AES-256-GCM tampering, secret validation, expired sessions, and barrier-synchronized concurrent OTP consumption).
+
+### Production Deployment
+See `render.yaml` and `.env.example`. In production (`QUANTUMSHIELD_ENV=production`), `QUANTUMSHIELD_SESSION_SECRET` must be at least 32 characters and `QUANTUMSHIELD_DB_PATH` should point to a persistent volume (e.g. `/var/data/quantumshield.db`).
 
 ---
 

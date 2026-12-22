@@ -72,7 +72,7 @@ export const QBERGauge: React.FC<QBERGaugeProps> = ({
       </div>
 
       <p className="mt-3 border-t border-[var(--border-subtle)] pt-3 text-[12px] text-[var(--text-secondary)]">
-        QBER is estimated from a finite verification sample ({sampleSize} bits). Smaller samples carry wider statistical uncertainty (95% Wilson CI); values at or above {threshold.toFixed(1)}% trigger abort.
+        The 95% Wilson CI illustrates finite-sample uncertainty ({sampleSize} bits). In this educational model, the SAFE/ABORT verdict compares the observed point-estimate QBER against {threshold.toFixed(1)}% (conservative finite-key QKD compares the upper bound).
       </p>
     </div>
   );

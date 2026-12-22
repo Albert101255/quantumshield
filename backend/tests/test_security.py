@@ -3,6 +3,7 @@ Security, Tampering, Expiration, and Concurrency Tests for QuantumShield.
 """
 
 import base64
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -140,7 +141,10 @@ def test_concurrent_otp_encrypt_allows_only_one(db_and_client):
     ).json()
     sim_id = sim["simulation_id"]
 
+    barrier = threading.Barrier(8)
+
     def attempt_encrypt(_idx: int) -> int:
+        barrier.wait(timeout=5)
         r = client.post(
             "/api/otp/encrypt",
             json={"simulation_id": sim_id, "plaintext": "RACE"},
@@ -152,6 +156,40 @@ def test_concurrent_otp_encrypt_allows_only_one(db_and_client):
 
     assert statuses.count(200) == 1
     assert statuses.count(403) == 7
+
+
+def test_concurrent_atomic_store_consume_allows_only_one(db_and_client):
+    SessionMaker, _client = db_and_client
+    from app.services.session_store import session_key_store
+
+    db_init = SessionMaker()
+    session_key_store.save_session(
+        db=db_init,
+        simulation_id="concurrent-store-test",
+        final_key_bits=[1, 0, 1, 0, 1, 0, 1, 0] * 4,
+        security_verdict="SAFE",
+    )
+    db_init.close()
+
+    barrier = threading.Barrier(8)
+
+    def attempt_claim(_idx: int) -> bool:
+        db = SessionMaker()
+        try:
+            barrier.wait(timeout=5)
+            return session_key_store.mark_consumed_atomic(
+                db=db,
+                simulation_id="concurrent-store-test",
+                used_slice=[1, 0, 1, 0, 1, 0, 1, 0],
+            )
+        finally:
+            db.close()
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(attempt_claim, range(8)))
+
+    assert results.count(True) == 1
+    assert results.count(False) == 7
 
 
 # ---------------------------------------------------------------------------

@@ -55,7 +55,7 @@ export const DocumentationPage: React.FC = () => {
           When Eve intercepts a qubit with probability p_eve, she guesses a measurement basis (50% chance of guessing wrong). Measuring in the wrong basis collapses Alice&apos;s superposition, producing a 50% bit-flip probability when Bob measures in Alice&apos;s basis. Thus, expected ideal QBER ≈ 25% × p_eve.
         </p>
         <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
-          After basis sifting, Alice and Bob publicly compare a random verification sample (default 25%) and discard all revealed bits. Using the simplified Shor–Preskill reference threshold of 11.0%, sessions with QBER &lt; 11.0% are accepted (`SAFE`), while QBER &ge; 11.0% triggers `ABORT / INTRUSION DETECTED`.
+          After basis sifting, Alice and Bob publicly compare a random verification sample (default 25%) and discard all revealed bits. Using the simplified Shor–Preskill reference threshold of 11.0%, sessions with observed QBER &lt; 11.0% are accepted (`SAFE`), while QBER &ge; 11.0% triggers `ABORT / INTRUSION DETECTED`. A 95% Wilson confidence interval is reported alongside QBER to illustrate finite-sample uncertainty; the educational verdict uses the observed point estimate rather than the upper bound.
         </p>
       </section>
 

@@ -2,5 +2,18 @@ services:
   - type: web
     name: quantumshield-bb84
     runtime: docker
-    plan: free
+    plan: starter
     healthCheckPath: /api/health
+    disk:
+      name: quantumshield-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: QUANTUMSHIELD_ENV
+        value: production
+      - key: QUANTUMSHIELD_SESSION_SECRET
+        generateValue: true
+      - key: QUANTUMSHIELD_DB_PATH
+        value: /var/data/quantumshield.db
+      - key: QUANTUMSHIELD_OTP_TTL_HOURS
+        value: "24"
