@@ -34,33 +34,44 @@ export const BasisDistributionChart: React.FC<BasisDistributionChartProps> = ({
   ];
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-5">
+    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
       <div className="mb-3">
-        <h3 className="text-sm font-semibold text-slate-100">
+        <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
           Basis Distribution (Z vs X)
         </h3>
-        <p className="text-xs text-slate-400">
+        <p className="text-[12px] text-[var(--text-secondary)]">
           Independent random basis selections by Alice and Bob
         </p>
       </div>
 
-      <div className="h-60 w-full">
+      <div className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-            <XAxis dataKey="participant" stroke="#94a3b8" fontSize={11} />
-            <YAxis stroke="#94a3b8" fontSize={11} />
+          <BarChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+            <XAxis dataKey="participant" stroke="var(--chart-axis)" fontSize={11} />
+            <YAxis stroke="var(--chart-axis)" fontSize={11} />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#080e1a',
-                borderColor: '#1e293b',
-                borderRadius: '8px',
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+                borderRadius: '6px',
                 fontSize: '12px',
+                color: 'var(--text-primary)',
               }}
             />
             <Legend wrapperStyle={{ fontSize: '12px' }} />
-            <Bar dataKey="Z-Basis (|0⟩/|1⟩)" fill="#22d3ee" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="X-Basis (|+⟩/|−⟩)" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+            <Bar
+              dataKey="Z-Basis (|0⟩/|1⟩)"
+              fill="var(--accent-primary)"
+              radius={[3, 3, 0, 0]}
+              isAnimationActive={false}
+            />
+            <Bar
+              dataKey="X-Basis (|+⟩/|−⟩)"
+              fill="var(--accent-secondary)"
+              radius={[3, 3, 0, 0]}
+              isAnimationActive={false}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>

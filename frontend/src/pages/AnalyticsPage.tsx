@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BarChart3, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
@@ -52,40 +52,30 @@ export const AnalyticsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-slate-800 bg-[#0b1220] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-cyan-400" />
-            <div>
-              <h2 className="text-sm font-semibold text-slate-100">
-                Monte Carlo QBER Sweep &amp; Noise Benchmarks
-              </h2>
-              <p className="text-xs text-slate-400">
-                Runs real Qiskit Aer trials across 0%, 25%, 50%, 75%, and 100% Eve interception plus 4 channel benchmarks.
-              </p>
-            </div>
-          </div>
+      <div>
+        <h1 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)]">
+          Security Analysis
+        </h1>
+        <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
+          Monte Carlo QBER sweep across Eve interception probabilities and channel noise benchmarks.
+        </p>
+      </div>
 
-          <button
-            type="button"
-            onClick={handleRunAnalytics}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-60"
-          >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            {loading ? 'Running Sweep...' : 'Run Monte Carlo Sweep'}
-          </button>
-        </div>
-
-        <div className="mt-4 grid grid-cols-1 gap-4 border-t border-slate-800/80 pt-4 sm:grid-cols-3">
+      <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <label className="block text-xs font-medium text-slate-300">
-              Qubits per Trial (N)
+            <label
+              htmlFor="sweep-qubits"
+              className="block text-[12px] font-medium text-[var(--text-primary)]"
+            >
+              Qubits per trial (N)
             </label>
             <select
+              id="sweep-qubits"
               value={numQubits}
+              disabled={loading}
               onChange={(e) => setNumQubits(Number(e.target.value))}
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#080e1a] px-3 py-1.5 text-xs text-slate-100"
+              className="mt-1.5 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-1.5 font-mono text-[12px] text-[var(--text-primary)]"
             >
               <option value={128}>128 qubits</option>
               <option value={256}>256 qubits</option>
@@ -94,13 +84,18 @@ export const AnalyticsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300">
-              Trials per Interception Level
+            <label
+              htmlFor="sweep-trials"
+              className="block text-[12px] font-medium text-[var(--text-primary)]"
+            >
+              Trials per interception level
             </label>
             <select
+              id="sweep-trials"
               value={trialCount}
+              disabled={loading}
               onChange={(e) => setTrialCount(Number(e.target.value))}
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#080e1a] px-3 py-1.5 text-xs text-slate-100"
+              className="mt-1.5 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-1.5 font-mono text-[12px] text-[var(--text-primary)]"
             >
               <option value={10}>10 trials</option>
               <option value={20}>20 trials (default)</option>
@@ -108,17 +103,33 @@ export const AnalyticsPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex items-end">
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+          <div className="flex items-end pb-1.5">
+            <label className="flex cursor-pointer items-center gap-2 text-[12px] text-[var(--text-secondary)]">
               <input
                 type="checkbox"
                 checked={noiseEnabled}
+                disabled={loading}
                 onChange={(e) => setNoiseEnabled(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-700 bg-slate-900 accent-cyan-400"
+                className="h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-[var(--accent-primary)]"
               />
-              Include Channel Noise in Sweep (2% Depol, 1% Readout)
+              Include channel noise (2% depol, 1% readout)
             </label>
           </div>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-4">
+          <span className="text-[12px] text-[var(--text-muted)]">
+            Evaluates p_eve ∈ &#123;0%, 25%, 50%, 75%, 100%&#125; plus 4 noise benchmarks.
+          </span>
+          <button
+            type="button"
+            onClick={handleRunAnalytics}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-55"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            {loading ? 'Running sweep...' : 'Run sweep'}
+          </button>
         </div>
       </section>
 
@@ -126,15 +137,15 @@ export const AnalyticsPage: React.FC = () => {
 
       {loading && (
         <LoadingState
-          title="Running Monte Carlo Quantum Sweep..."
-          subtitle={`Executing ${trialCount * 5} BB84 simulations on Qiskit AerSimulator. This may take 10–25 seconds.`}
+          title="Running Monte Carlo QBER sweep"
+          subtitle={`Executing ${trialCount * 5} BB84 simulations on Qiskit AerSimulator.`}
         />
       )}
 
       {!loading && !sweep && !error && (
         <EmptyState
-          title="No Sweep Data Generated Yet"
-          description="Click Run Monte Carlo Sweep above to compute actual QBER vs Eve interception curves and compare ideal vs noisy channels."
+          title="No sweep results yet"
+          description="Click Run sweep above to compute real QBER vs Eve interception curves and channel noise comparisons."
         />
       )}
 

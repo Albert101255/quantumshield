@@ -7,73 +7,71 @@ interface BitComparisonTableProps {
 
 export const BitComparisonTable: React.FC<BitComparisonTableProps> = ({ rows }) => {
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold text-slate-100">
-            Qubit Transmission & Sifting Log (First {rows.length} Qubits)
-          </h3>
-          <p className="text-xs text-slate-400">
-            Inspect Alice&apos;s encoding, Eve&apos;s interception, Bob&apos;s measurement, and basis sifting.
-          </p>
-        </div>
+    <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div className="border-b border-[var(--border-subtle)] px-5 py-3.5">
+        <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
+          Qubit Transmission &amp; Sifting Log (First {rows.length} Qubits)
+        </h3>
+        <p className="text-[12px] text-[var(--text-secondary)]">
+          Per-qubit encoding, Eve interception, Bob measurement, and sifting outcome.
+        </p>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-left text-[12px]">
           <thead>
-            <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-              <th className="py-2 pr-3">#</th>
-              <th className="py-2 px-3">Alice Bit</th>
-              <th className="py-2 px-3">Alice Basis</th>
-              <th className="py-2 px-3">Eve</th>
-              <th className="py-2 px-3">Bob Basis</th>
-              <th className="py-2 px-3">Bob Bit</th>
-              <th className="py-2 px-3">Sifted</th>
-              <th className="py-2 pl-3">Status</th>
+            <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-main)] text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              <th className="px-4 py-2.5">#</th>
+              <th className="px-4 py-2.5">Alice Bit</th>
+              <th className="px-4 py-2.5">Alice Basis</th>
+              <th className="px-4 py-2.5">Eve</th>
+              <th className="px-4 py-2.5">Bob Basis</th>
+              <th className="px-4 py-2.5">Bob Bit</th>
+              <th className="px-4 py-2.5">Sifted</th>
+              <th className="px-4 py-2.5">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60 font-mono">
+          <tbody className="divide-y divide-[var(--border-subtle)] font-mono tabular-nums">
             {rows.map((row) => (
-              <tr key={row.index} className="hover:bg-slate-800/30">
-                <td className="py-2 pr-3 text-slate-500">{row.index}</td>
-                <td className="py-2 px-3 text-slate-200">{row.alice_bit}</td>
-                <td className="py-2 px-3 text-cyan-300">{row.alice_basis}</td>
-                <td className="py-2 px-3">
+              <tr key={row.index} className="hover:bg-[var(--bg-elevated)]/60">
+                <td className="px-4 py-2 text-[var(--text-muted)]">{row.index}</td>
+                <td className="px-4 py-2 text-[var(--text-primary)]">{row.alice_bit}</td>
+                <td className="px-4 py-2 text-[var(--accent-primary)]">{row.alice_basis}</td>
+                <td className="px-4 py-2">
                   {row.eve_intercepted ? (
-                    <span className="rounded bg-red-500/15 px-1.5 py-0.5 text-[10px] text-red-300">
+                    <span className="font-medium text-[var(--status-error)]">
                       {row.eve_basis}
                     </span>
                   ) : (
-                    <span className="text-slate-600">—</span>
+                    <span className="text-[var(--text-muted)]">—</span>
                   )}
                 </td>
-                <td className="py-2 px-3 text-blue-300">{row.bob_basis}</td>
-                <td className="py-2 px-3 text-slate-200">{row.bob_bit}</td>
-                <td className="py-2 px-3">
+                <td className="px-4 py-2 text-[var(--accent-secondary)]">{row.bob_basis}</td>
+                <td className="px-4 py-2 text-[var(--text-primary)]">{row.bob_bit}</td>
+                <td className="px-4 py-2 font-sans">
                   {row.bases_match ? (
-                    <span className="text-emerald-400">Keep</span>
+                    <span className="text-[var(--status-success)]">Keep</span>
                   ) : (
-                    <span className="text-slate-600">Drop</span>
+                    <span className="text-[var(--text-muted)]">Drop</span>
                   )}
                 </td>
-                <td className="py-2 pl-3">
+                <td className="px-4 py-2 font-sans">
                   {!row.bases_match ? (
-                    <span className="text-slate-600">Basis Mismatch</span>
+                    <span className="text-[var(--text-muted)]">Basis mismatch</span>
                   ) : row.used_for_verification ? (
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] ${
-                        row.bit_match
-                          ? 'bg-cyan-500/15 text-cyan-300'
-                          : 'bg-red-500/20 text-red-300'
-                      }`}
+                      style={{
+                        color: row.bit_match
+                          ? 'var(--accent-primary)'
+                          : 'var(--status-error)',
+                      }}
                     >
-                      {row.bit_match ? 'Verified OK' : 'Sample Error'}
+                      {row.bit_match ? 'Verified OK' : 'Sample error'}
                     </span>
                   ) : row.bit_match ? (
-                    <span className="text-emerald-400">Key Bit</span>
+                    <span className="text-[var(--status-success)]">Key bit</span>
                   ) : (
-                    <span className="text-amber-400">Undetected Err</span>
+                    <span className="text-[var(--status-warning)]">Undetected error</span>
                   )}
                 </td>
               </tr>
@@ -81,6 +79,6 @@ export const BitComparisonTable: React.FC<BitComparisonTableProps> = ({ rows }) 
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   );
 };

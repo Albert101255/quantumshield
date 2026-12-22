@@ -3,58 +3,73 @@ import React from 'react';
 interface QBERGaugeProps {
   qber: number;
   threshold: number;
+  sampleSize: number;
+  numErrors: number;
   intrusionDetected: boolean;
 }
 
 export const QBERGauge: React.FC<QBERGaugeProps> = ({
   qber,
   threshold,
+  sampleSize,
+  numErrors,
   intrusionDetected,
 }) => {
-  const clamped = Math.min(50, Math.max(0, qber));
-  const fillPercent = (clamped / 50) * 100;
-  const thresholdPercent = (threshold / 50) * 100;
+  const maxScale = 40;
+  const fillPercent = Math.min(100, (Math.max(0, qber) / maxScale) * 100);
+  const thresholdPercent = (threshold / maxScale) * 100;
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0b1220] p-5">
-      <div className="flex items-baseline justify-between">
+    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-sm font-semibold text-slate-100">
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
             Quantum Bit Error Rate (QBER)
           </h3>
-          <p className="text-xs text-slate-400">
-            Shor–Preskill reference threshold: {threshold.toFixed(1)}%
+          <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+            {numErrors} mismatched of {sampleSize} sampled verification bits
           </p>
         </div>
         <span
-          className={`font-mono text-2xl font-bold ${
-            intrusionDetected ? 'text-red-400' : 'text-emerald-400'
-          }`}
+          className="font-mono text-[26px] font-semibold leading-none tabular-nums"
+          style={{
+            color: intrusionDetected ? 'var(--status-error)' : 'var(--status-success)',
+          }}
         >
           {qber.toFixed(2)}%
         </span>
       </div>
 
-      <div className="relative mt-5 h-3.5 w-full overflow-hidden rounded-full bg-slate-800">
+      {/* Restrained horizontal threshold bar */}
+      <div className="relative mt-5 h-2.5 w-full overflow-hidden rounded-sm bg-[var(--bg-elevated)]">
         <div
-          className={`h-full rounded-full transition-all duration-500 ${
-            intrusionDetected ? 'bg-red-500' : 'bg-emerald-500'
-          }`}
-          style={{ width: `${fillPercent}%` }}
+          className="h-full transition-all duration-300"
+          style={{
+            width: `${fillPercent}%`,
+            backgroundColor: intrusionDetected
+              ? 'var(--status-error)'
+              : 'var(--status-success)',
+          }}
         />
         <div
-          className="absolute top-0 bottom-0 w-0.5 bg-amber-400"
+          className="absolute top-0 bottom-0 w-0.5 bg-[var(--text-primary)]"
           style={{ left: `${thresholdPercent}%` }}
-          title={`Threshold: ${threshold}%`}
+          title={`Reference threshold: ${threshold.toFixed(1)}%`}
         />
       </div>
 
-      <div className="mt-2 flex justify-between font-mono text-[10px] text-slate-500">
+      <div className="mt-2 flex justify-between font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
         <span>0%</span>
-        <span className="text-amber-400">11% Limit</span>
+        <span className="font-medium text-[var(--text-secondary)]">
+          {threshold.toFixed(1)}% Threshold
+        </span>
         <span>25% (Full Eve)</span>
-        <span>50%</span>
+        <span>40%</span>
       </div>
+
+      <p className="mt-3 border-t border-[var(--border-subtle)] pt-3 text-[12px] text-[var(--text-secondary)]">
+        QBER measures the fraction of matching-basis bits that disagree between Alice and Bob. Values at or above {threshold.toFixed(1)}% indicate likely eavesdropping or excessive channel noise.
+      </p>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, ShieldAlert, Unlock } from 'lucide-react';
+import { Lock, Unlock } from 'lucide-react';
 import { bb84Api } from '../services/api';
 import type {
   OTPDecryptResponse,
@@ -56,56 +56,58 @@ export const OTPEncryptionPanel: React.FC<OTPEncryptionPanelProps> = ({
   };
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-[#0b1220] p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-        <div className="flex items-center gap-2">
-          <Lock className="h-4 w-4 text-cyan-400" />
-          <h3 className="text-sm font-semibold text-slate-100">
-            Educational One-Time Pad (OTP) Demo
+    <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+        <div>
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
+            One-Time Pad Verification Tool
           </h3>
+          <p className="text-[12px] text-[var(--text-secondary)]">
+            Educational bitwise-XOR demonstration using this session&apos;s distilled key.
+          </p>
         </div>
-        <span className="font-mono text-xs text-slate-400">
-          Available Key: {simulation.final_key_length} bits ({maxBytes} bytes max)
+        <span
+          className="font-mono text-[12px] font-medium tabular-nums"
+          style={{
+            color: isBlocked ? 'var(--status-error)' : 'var(--status-success)',
+          }}
+        >
+          {isBlocked
+            ? 'Ineligible (audit failed)'
+            : `Eligible · ${simulation.final_key_length} bits (${maxBytes} bytes max)`}
         </span>
       </div>
 
       {isBlocked ? (
-        <div className="flex items-start gap-3 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-200">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
-          <div>
-            <p className="font-semibold text-red-300">
-              One-Time Pad Disabled — Intrusion Detected or Insufficient Key
-            </p>
-            <p className="mt-1 text-red-200/80">
-              Because QBER exceeded the 11% threshold (or remaining key is under 8 bits), this session&apos;s key was discarded and cannot be used for encryption.
-            </p>
-          </div>
-        </div>
+        <p className="mt-3 text-[13px] text-[var(--text-secondary)]">
+          Encryption is disabled because the security audit failed (QBER &ge; 11.0%) or fewer than 8 key bits remain.
+        </p>
       ) : (
-        <div className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="mt-4 space-y-3">
+          <div className="flex flex-col gap-2.5 sm:flex-row">
             <input
               type="text"
               value={plaintext}
               onChange={(e) => setPlaintext(e.target.value)}
               disabled={keyConsumed || busy}
-              placeholder="Enter short plaintext message..."
-              className="flex-1 rounded-lg border border-slate-700 bg-[#080e1a] px-3 py-2 text-xs text-slate-100 placeholder:text-slate-600 disabled:opacity-50"
+              aria-label="Plaintext message"
+              placeholder="Enter plaintext message..."
+              className="flex-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-2 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none disabled:opacity-50"
             />
             <button
               type="button"
               onClick={handleEncrypt}
               disabled={keyConsumed || busy || !plaintext.trim()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Lock className="h-3.5 w-3.5" />
-              {keyConsumed ? 'Key Consumed' : 'Encrypt'}
+              {keyConsumed ? 'Key consumed' : 'Encrypt'}
             </button>
             <button
               type="button"
               onClick={handleDecrypt}
               disabled={!encryptResult || busy}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Unlock className="h-3.5 w-3.5" />
               Decrypt
@@ -113,35 +115,33 @@ export const OTPEncryptionPanel: React.FC<OTPEncryptionPanelProps> = ({
           </div>
 
           {error && (
-            <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-              {error}
-            </p>
+            <p className="text-[12px] text-[var(--status-error)]">{error}</p>
           )}
 
           {encryptResult && (
-            <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-800 bg-[#080e1a] p-4 font-mono text-xs md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] p-4 font-mono text-[12px] md:grid-cols-2">
               <div>
-                <span className="text-[10px] uppercase text-slate-500">
-                  Key Bits Used ({encryptResult.key_bits_used_count} bits)
+                <span className="font-sans text-[11px] font-medium text-[var(--text-muted)]">
+                  Key bits used ({encryptResult.key_bits_used_count} bits)
                 </span>
-                <p className="mt-1 break-all text-cyan-300">
+                <p className="mt-1 break-all text-[var(--text-primary)]">
                   {encryptResult.key_bits_used_preview}
                 </p>
               </div>
               <div>
-                <span className="text-[10px] uppercase text-slate-500">
-                  Ciphertext (Base64 XOR)
+                <span className="font-sans text-[11px] font-medium text-[var(--text-muted)]">
+                  Ciphertext (Base64)
                 </span>
-                <p className="mt-1 break-all text-amber-300">
+                <p className="mt-1 break-all text-[var(--text-primary)]">
                   {encryptResult.ciphertext}
                 </p>
               </div>
               {decryptResult && (
-                <div className="md:col-span-2 border-t border-slate-800 pt-3">
-                  <span className="text-[10px] uppercase text-slate-500">
-                    Decrypted Plaintext
+                <div className="border-t border-[var(--border-subtle)] pt-3 md:col-span-2">
+                  <span className="font-sans text-[11px] font-medium text-[var(--text-muted)]">
+                    Decrypted plaintext
                   </span>
-                  <p className="mt-1 text-emerald-400">
+                  <p className="mt-1 font-medium text-[var(--status-success)]">
                     {decryptResult.decrypted_plaintext}
                   </p>
                 </div>
@@ -149,8 +149,8 @@ export const OTPEncryptionPanel: React.FC<OTPEncryptionPanelProps> = ({
             </div>
           )}
 
-          <p className="text-[11px] leading-relaxed text-slate-500">
-            Educational Note: A One-Time Pad requires a truly random key at least as long as the message and must never be reused. This simulator demonstrates XOR mechanics only and does not provide real-world cryptographic security.
+          <p className="text-[11px] text-[var(--text-muted)]">
+            A One-Time Pad key must be at least as long as the message and never reused. Simulated keys do not provide real-world cryptographic security.
           </p>
         </div>
       )}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
 interface ErrorStateProps {
   title?: string;
@@ -8,23 +8,27 @@ interface ErrorStateProps {
 }
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
-  title = 'Simulation Error',
+  title = 'Request failed',
   message,
   onRetry,
 }) => {
   return (
-    <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-red-500/30 bg-red-500/5 p-5 sm:flex-row sm:items-center">
-      <div className="flex items-start gap-3">
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
+    <div
+      role="alert"
+      className="flex flex-col justify-between gap-3 rounded-lg border border-[var(--status-error)]/30 bg-[var(--status-error-bg)] px-4 py-3.5 sm:flex-row sm:items-center"
+    >
+      <div className="flex items-start gap-2.5">
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-error)]" />
         <div>
-          <h4 className="text-sm font-semibold text-red-300">{title}</h4>
-          <p className="mt-1 text-sm text-red-200/80">{message}</p>
+          <p className="text-[13px] font-medium text-[var(--status-error)]">{title}</p>
+          <p className="mt-0.5 text-[12px] text-[var(--text-primary)]">{message}</p>
         </div>
       </div>
       {onRetry && (
         <button
+          type="button"
           onClick={onRetry}
-          className="shrink-0 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-200 transition hover:bg-red-500/20"
+          className="shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
         >
           Retry
         </button>

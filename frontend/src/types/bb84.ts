@@ -154,6 +154,16 @@ export interface HistoryItem {
   execution_time_ms: number;
 }
 
+export interface HistoryDetail extends HistoryItem {
+  sample_fraction: number;
+  random_seed: number | null;
+  verification_sample_size: number;
+  verification_errors: number;
+  qber_threshold: number;
+  verdict_reason: string;
+  protocol_summary: ProtocolSummary;
+}
+
 export interface HealthResponse {
   status: string;
   app_name: string;

@@ -8,46 +8,39 @@ interface BobNodeProps {
 
 export const BobNode: React.FC<BobNodeProps> = ({ simulation }) => {
   return (
-    <div className="flex flex-col rounded-xl border border-cyan-500/30 bg-[#0b1220] p-4">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col justify-between rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] p-3.5">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-400">
-            <Inbox className="h-4 w-4" />
-          </div>
-          <div>
-            <h4 className="text-sm font-semibold text-slate-100">Bob</h4>
-            <p className="text-[11px] text-slate-400">Quantum Receiver</p>
-          </div>
+          <Inbox className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={1.75} />
+          <span className="text-[13px] font-semibold text-[var(--text-primary)]">Bob</span>
         </div>
-        <span className="rounded bg-cyan-500/10 px-2 py-0.5 text-[10px] font-medium text-cyan-300">
-          Detector
-        </span>
+        <span className="text-[11px] text-[var(--text-muted)]">Receiver</span>
       </div>
 
-      <div className="mt-3 space-y-1.5 border-t border-slate-800/80 pt-3 text-xs">
-        <div className="flex justify-between text-slate-400">
-          <span>Random Bases:</span>
-          <span className="font-mono text-slate-200">
+      <dl className="mt-3 space-y-1 border-t border-[var(--border-subtle)] pt-2.5 text-[11px]">
+        <div className="flex justify-between">
+          <dt className="text-[var(--text-secondary)]">Bases (Z/X)</dt>
+          <dd className="font-mono tabular-nums text-[var(--text-primary)]">
             {simulation
-              ? `Z:${simulation.bob_bases_summary.z_basis} / X:${simulation.bob_bases_summary.x_basis}`
+              ? `${simulation.bob_bases_summary.z_basis} / ${simulation.bob_bases_summary.x_basis}`
               : '—'}
-          </span>
+          </dd>
         </div>
-        <div className="flex justify-between text-slate-400">
-          <span>Measured:</span>
-          <span className="font-mono text-slate-200">
-            {simulation ? `${simulation.num_qubits} shots (1/qubit)` : '—'}
-          </span>
+        <div className="flex justify-between">
+          <dt className="text-[var(--text-secondary)]">Measured</dt>
+          <dd className="font-mono tabular-nums text-[var(--text-primary)]">
+            {simulation ? `${simulation.num_qubits} shots` : '—'}
+          </dd>
         </div>
-        <div className="flex justify-between text-slate-400">
-          <span>Basis Matches:</span>
-          <span className="font-mono text-cyan-300">
+        <div className="flex justify-between">
+          <dt className="text-[var(--text-secondary)]">Sifted match</dt>
+          <dd className="font-mono tabular-nums text-[var(--text-primary)]">
             {simulation
               ? `${simulation.sifted_key_length} (${simulation.protocol_summary.sifting_efficiency_percent}%)`
               : '—'}
-          </span>
+          </dd>
         </div>
-      </div>
+      </dl>
     </div>
   );
 };

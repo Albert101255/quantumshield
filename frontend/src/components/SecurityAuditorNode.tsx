@@ -7,82 +7,76 @@ interface SecurityAuditorNodeProps {
 }
 
 export const SecurityAuditorNode: React.FC<SecurityAuditorNodeProps> = ({ simulation }) => {
-  const isSafe = simulation?.security_verdict === 'SAFE';
   const isAbort = simulation?.security_verdict === 'ABORT';
+  const isSafe = simulation?.security_verdict === 'SAFE';
 
   return (
     <div
-      className={`flex flex-col rounded-xl border p-4 ${
-        isAbort
-          ? 'border-red-500/40 bg-red-500/5'
+      className="flex flex-col justify-between rounded-md border p-3.5"
+      style={{
+        borderColor: isAbort
+          ? 'var(--status-error)'
           : isSafe
-          ? 'border-emerald-500/40 bg-emerald-500/5'
-          : 'border-slate-800 bg-[#0b1220]'
-      }`}
+          ? 'var(--status-success)'
+          : 'var(--border-subtle)',
+        backgroundColor: isAbort
+          ? 'var(--status-error-bg)'
+          : isSafe
+          ? 'var(--status-success-bg)'
+          : 'var(--bg-main)',
+      }}
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div
-            className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-              isAbort
-                ? 'bg-red-500/20 text-red-400'
-                : isSafe
-                ? 'bg-emerald-500/20 text-emerald-400'
-                : 'bg-slate-800 text-slate-400'
-            }`}
-          >
-            {isAbort ? (
-              <ShieldAlert className="h-4 w-4" />
-            ) : (
-              <ShieldCheck className="h-4 w-4" />
-            )}
-          </div>
-          <div>
-            <h4 className="text-sm font-semibold text-slate-100">Security Auditor</h4>
-            <p className="text-[11px] text-slate-400">Sifting & QBER</p>
-          </div>
+          {isAbort ? (
+            <ShieldAlert className="h-4 w-4 text-[var(--status-error)]" strokeWidth={1.75} />
+          ) : (
+            <ShieldCheck
+              className="h-4 w-4"
+              style={{ color: isSafe ? 'var(--status-success)' : 'var(--text-muted)' }}
+              strokeWidth={1.75}
+            />
+          )}
+          <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+            Auditor
+          </span>
         </div>
         <span
-          className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
-            isAbort
-              ? 'bg-red-500/20 text-red-300'
+          className="font-mono text-[11px] font-semibold"
+          style={{
+            color: isAbort
+              ? 'var(--status-error)'
               : isSafe
-              ? 'bg-emerald-500/20 text-emerald-300'
-              : 'bg-slate-800 text-slate-400'
-          }`}
+              ? 'var(--status-success)'
+              : 'var(--text-muted)',
+          }}
         >
-          {simulation ? simulation.security_verdict : 'Waiting'}
+          {simulation ? simulation.security_verdict : 'Idle'}
         </span>
       </div>
 
-      <div className="mt-3 space-y-1.5 border-t border-slate-800/80 pt-3 text-xs">
-        <div className="flex justify-between text-slate-400">
-          <span>Sample Verified:</span>
-          <span className="font-mono text-slate-200">
+      <dl className="mt-3 space-y-1 border-t border-[var(--border-subtle)] pt-2.5 text-[11px]">
+        <div className="flex justify-between">
+          <dt className="text-[var(--text-secondary)]">Sample</dt>
+          <dd className="font-mono tabular-nums text-[var(--text-primary)]">
             {simulation
-              ? `${simulation.verification_sample_size} bits (${simulation.verification_errors} err)`
+              ? `${simulation.verification_sample_size} (${simulation.verification_errors} err)`
               : '—'}
-          </span>
+          </dd>
         </div>
-        <div className="flex justify-between text-slate-400">
-          <span>QBER / Limit:</span>
-          <span
-            className={`font-mono font-semibold ${
-              isAbort ? 'text-red-400' : isSafe ? 'text-emerald-400' : 'text-slate-200'
-            }`}
-          >
-            {simulation
-              ? `${simulation.qber.toFixed(2)}% / ${simulation.qber_threshold}%`
-              : '—'}
-          </span>
+        <div className="flex justify-between">
+          <dt className="text-[var(--text-secondary)]">QBER</dt>
+          <dd className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
+            {simulation ? `${simulation.qber.toFixed(2)}%` : '—'}
+          </dd>
         </div>
-        <div className="flex justify-between text-slate-400">
-          <span>Final Key:</span>
-          <span className="font-mono text-slate-200">
+        <div className="flex justify-between">
+          <dt className="text-[var(--text-secondary)]">Final key</dt>
+          <dd className="font-mono tabular-nums text-[var(--text-primary)]">
             {simulation ? `${simulation.final_key_length} bits` : '—'}
-          </span>
+          </dd>
         </div>
-      </div>
+      </dl>
     </div>
   );
 };

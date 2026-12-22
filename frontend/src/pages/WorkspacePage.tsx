@@ -73,6 +73,15 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
 
   return (
     <div className="space-y-6">
+      <div>
+        <h1 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)]">
+          BB84 Simulator
+        </h1>
+        <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
+          Configure quantum transmission parameters, execute circuits on Qiskit Aer, and audit key distillation.
+        </p>
+      </div>
+
       <SimulationConfiguration
         config={config}
         onChange={setConfig}
@@ -97,8 +106,8 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
 
       {!isRunning && !result && !error && (
         <EmptyState
-          title="Ready to Simulate BB84"
-          description="Configure qubit count, Eve's interception probability, and optional AerSimulator noise above, then click Run Simulation."
+          title="No active simulation"
+          description="Adjust the experiment parameters above and click Run simulation to execute the BB84 protocol."
         />
       )}
 
@@ -108,36 +117,50 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
             <QBERGauge
               qber={result.qber}
               threshold={result.qber_threshold}
+              sampleSize={result.verification_sample_size}
+              numErrors={result.verification_errors}
               intrusionDetected={result.intrusion_detected}
             />
             <SecurityVerdictCard simulation={result} />
           </div>
 
           {showTechDetails && (
-            <section className="rounded-xl border border-cyan-500/30 bg-[#080e1a] p-5">
-              <h3 className="text-sm font-semibold text-cyan-300">
-                Technical Execution Summary
+            <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
+                Technical Execution Metadata
               </h3>
-              <div className="mt-3 grid grid-cols-2 gap-4 font-mono text-xs sm:grid-cols-4">
+              <dl className="mt-3 grid grid-cols-2 gap-4 font-mono text-[12px] sm:grid-cols-4">
                 <div>
-                  <span className="text-slate-500">Simulation ID</span>
-                  <p className="mt-1 truncate text-slate-200">{result.simulation_id}</p>
+                  <dt className="font-sans text-[11px] text-[var(--text-muted)]">
+                    Simulation ID
+                  </dt>
+                  <dd className="mt-1 truncate text-[var(--text-primary)]">
+                    {result.simulation_id}
+                  </dd>
                 </div>
                 <div>
-                  <span className="text-slate-500">Channel Mode</span>
-                  <p className="mt-1 text-slate-200">{result.channel_mode}</p>
+                  <dt className="font-sans text-[11px] text-[var(--text-muted)]">
+                    Channel Mode
+                  </dt>
+                  <dd className="mt-1 text-[var(--text-primary)]">{result.channel_mode}</dd>
                 </div>
                 <div>
-                  <span className="text-slate-500">Sifting Efficiency</span>
-                  <p className="mt-1 text-slate-200">
+                  <dt className="font-sans text-[11px] text-[var(--text-muted)]">
+                    Sifting Efficiency
+                  </dt>
+                  <dd className="mt-1 tabular-nums text-[var(--text-primary)]">
                     {result.protocol_summary.sifting_efficiency_percent}%
-                  </p>
+                  </dd>
                 </div>
                 <div>
-                  <span className="text-slate-500">Execution Time</span>
-                  <p className="mt-1 text-slate-200">{result.execution_time_ms} ms</p>
+                  <dt className="font-sans text-[11px] text-[var(--text-muted)]">
+                    Execution Time
+                  </dt>
+                  <dd className="mt-1 tabular-nums text-[var(--text-primary)]">
+                    {result.execution_time_ms} ms
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </section>
           )}
 

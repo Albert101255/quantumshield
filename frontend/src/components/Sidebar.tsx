@@ -3,65 +3,95 @@ import { NavLink } from 'react-router-dom';
 import {
   Activity,
   BarChart3,
+  BookOpen,
   History,
   LayoutDashboard,
-  ShieldCheck,
+  Shield,
+  X,
 } from 'lucide-react';
 
 const navItems = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/workspace', label: 'BB84 Workspace', icon: Activity },
-  { to: '/analytics', label: 'Sweep & Analytics', icon: BarChart3 },
+  { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/workspace', label: 'BB84 Simulator', icon: Activity },
+  { to: '/analytics', label: 'Security Analysis', icon: BarChart3 },
   { to: '/history', label: 'Simulation History', icon: History },
+  { to: '/docs', label: 'Documentation', icon: BookOpen },
 ];
 
-export const Sidebar: React.FC = () => {
-  return (
-    <aside className="flex w-full shrink-0 flex-col border-b border-slate-800/80 bg-[#080e1a] lg:w-64 lg:border-b-0 lg:border-r">
-      <div className="flex items-center gap-3 border-b border-slate-800/80 px-5 py-4">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
-          <ShieldCheck className="h-5 w-5" />
-        </div>
-        <div>
-          <span className="block text-sm font-bold tracking-wide text-slate-100">
+interface SidebarProps {
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) => {
+  const navContent = (
+    <div className="flex h-full flex-col bg-[var(--bg-surface)]">
+      <div className="flex h-14 items-center justify-between border-b border-[var(--border-subtle)] px-4">
+        <div className="flex items-center gap-2.5">
+          <Shield className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={2} />
+          <span className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
             QuantumShield
           </span>
-          <span className="block text-[11px] font-medium text-cyan-400/90">
-            BB84 QKD Simulator
-          </span>
         </div>
+        <button
+          type="button"
+          onClick={onCloseMobile}
+          aria-label="Close navigation"
+          className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] lg:hidden"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto p-3 lg:flex-col">
+      <nav className="flex-1 space-y-0.5 p-2.5" aria-label="Primary navigation">
         {navItems.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
+            onClick={onCloseMobile}
             className={({ isActive }) =>
-              `flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+              `flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${
                 isActive
-                  ? 'border border-cyan-500/30 bg-cyan-500/10 text-cyan-300'
-                  : 'border border-transparent text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                  ? 'bg-[var(--status-info-bg)] text-[var(--accent-primary)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
               }`
             }
           >
-            <Icon className="h-4 w-4 shrink-0" />
+            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
             <span>{label}</span>
           </NavLink>
         ))}
       </nav>
 
-      <div className="mt-auto hidden border-t border-slate-800/80 p-4 lg:block">
-        <div className="rounded-lg border border-slate-800 bg-[#0b1220] p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Educational Notice
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-            Simulates BB84 quantum key distribution using Qiskit Aer. Not for production cryptography.
-          </p>
-        </div>
+      <div className="border-t border-[var(--border-subtle)] px-4 py-3">
+        <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+          Educational BB84 QKD simulator. Not for production cryptography.
+        </p>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop fixed sidebar */}
+      <aside className="hidden w-[224px] shrink-0 border-r border-[var(--border-subtle)] lg:block">
+        <div className="sticky top-0 h-screen">{navContent}</div>
+      </aside>
+
+      {/* Mobile slide-over drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/40"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 w-64 border-r border-[var(--border-subtle)]">
+            {navContent}
+          </aside>
+        </div>
+      )}
+    </>
   );
 };

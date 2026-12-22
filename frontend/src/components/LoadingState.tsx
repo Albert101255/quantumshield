@@ -7,16 +7,16 @@ interface LoadingStateProps {
 }
 
 export const LoadingState: React.FC<LoadingStateProps> = ({
-  title = 'Executing Quantum Circuit Simulation...',
-  subtitle = 'Running Qiskit AerSimulator single-qubit circuits and auditing QBER.',
+  title = 'Running quantum simulation',
+  subtitle = 'Executing single-qubit circuits on Qiskit AerSimulator and auditing QBER.',
 }) => {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-slate-800 bg-[#0b1220] p-10 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
-        <Loader2 className="h-6 w-6 animate-spin" />
+    <div className="flex items-center gap-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-6">
+      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--accent-primary)]" />
+      <div>
+        <p className="text-[13px] font-medium text-[var(--text-primary)]">{title}</p>
+        <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">{subtitle}</p>
       </div>
-      <h3 className="text-base font-semibold text-slate-100">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-slate-400">{subtitle}</p>
     </div>
   );
 };

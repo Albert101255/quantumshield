@@ -1,34 +1,26 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { DashboardLayout } from './components/DashboardLayout';
+import { useTheme } from './hooks/useTheme';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DocumentationPage } from './pages/DocumentationPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { WorkspacePage } from './pages/WorkspacePage';
 import { bb84Api } from './services/api';
 import type { HealthResponse, HistoryItem } from './types/bb84';
 
-const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
-  '/': {
-    title: 'Security Overview Dashboard',
-    subtitle: 'Real-time BB84 QKD telemetry, QBER status, and recent audit runs',
-  },
-  '/workspace': {
-    title: 'BB84 Simulation Workspace',
-    subtitle: 'Configure quantum channel, Eve intercept-resend, and OTP distillation',
-  },
-  '/analytics': {
-    title: 'Sweep & Noise Analytics',
-    subtitle: 'Monte Carlo QBER vs Eve probability curves and channel benchmarks',
-  },
-  '/history': {
-    title: 'Simulation History',
-    subtitle: 'Persistent SQLite audit trail of past BB84 quantum key exchanges',
-  },
+const ROUTE_TITLES: Record<string, string> = {
+  '/': 'Overview',
+  '/workspace': 'BB84 Simulator',
+  '/analytics': 'Security Analysis',
+  '/history': 'Simulation History',
+  '/docs': 'Documentation',
 };
 
 const AppShell: React.FC = () => {
   const location = useLocation();
+  const { theme, toggleTheme } = useTheme();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
@@ -39,7 +31,7 @@ const AppShell: React.FC = () => {
       const items = await bb84Api.getHistory(50);
       setHistory(items);
     } catch {
-      // Backend may still be starting; keep empty state gracefully
+      // Backend may be unavailable; keep empty state gracefully
     } finally {
       setLoadingHistory(false);
     }
@@ -50,10 +42,15 @@ const AppShell: React.FC = () => {
     loadHistory();
   }, [loadHistory]);
 
-  const meta = ROUTE_META[location.pathname] ?? ROUTE_META['/'];
+  const pageTitle = ROUTE_TITLES[location.pathname] ?? 'Overview';
 
   return (
-    <DashboardLayout title={meta.title} subtitle={meta.subtitle} health={health}>
+    <DashboardLayout
+      pageTitle={pageTitle}
+      health={health}
+      theme={theme}
+      onToggleTheme={toggleTheme}
+    >
       <Routes>
         <Route
           path="/"
@@ -74,6 +71,7 @@ const AppShell: React.FC = () => {
             />
           }
         />
+        <Route path="/docs" element={<DocumentationPage />} />
       </Routes>
     </DashboardLayout>
   );

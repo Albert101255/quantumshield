@@ -1,5 +1,6 @@
 import type {
   HealthResponse,
+  HistoryDetail,
   HistoryItem,
   NoiseComparisonResponse,
   OTPDecryptResponse,
@@ -97,5 +98,9 @@ export const bb84Api = {
 
   getHistory(limit = 50): Promise<HistoryItem[]> {
     return requestJson<HistoryItem[]>(`${API_BASE}/history?limit=${limit}`);
+  },
+
+  getHistoryDetail(simulationId: string): Promise<HistoryDetail> {
+    return requestJson<HistoryDetail>(`${API_BASE}/history/${simulationId}`);
   },
 };

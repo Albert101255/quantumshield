@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, FileCode2, Play, RotateCcw, Sliders } from 'lucide-react';
+import { Download, FileCode2, Play, RotateCcw } from 'lucide-react';
 import type { SimulationConfig } from '../types/bb84';
 
 interface SimulationConfigurationProps {
@@ -25,272 +25,321 @@ export const SimulationConfiguration: React.FC<SimulationConfigurationProps> = (
   hasResult,
   showTechDetails,
 }) => {
+  const eveEnabled = config.eve_probability > 0;
+
   return (
-    <section className="rounded-xl border border-slate-800 bg-[#0b1220] p-5">
-      <div className="mb-4 flex items-center justify-between border-b border-slate-800/80 pb-3">
-        <div className="flex items-center gap-2">
-          <Sliders className="h-4 w-4 text-cyan-400" />
-          <h3 className="text-sm font-semibold text-slate-100">
-            Simulation Configuration
-          </h3>
+    <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-5 py-3.5">
+        <div>
+          <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
+            Experiment Parameters
+          </h2>
+          <p className="text-[12px] text-[var(--text-secondary)]">
+            Configure quantum transmission, eavesdropping, channel noise, and QBER verification.
+          </p>
         </div>
-        <span className="text-[11px] font-mono text-slate-400">
-          {config.noise_enabled ? 'Noisy AerSimulator' : 'Ideal Simulator'}
+        <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+          Mode: {config.noise_enabled ? 'Noisy AerSimulator' : 'Ideal Simulator'}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {/* Number of Qubits */}
-        <div>
-          <div className="flex items-center justify-between text-xs">
-            <label htmlFor="num-qubits" className="font-medium text-slate-300">
-              Transmitted Qubits (N)
-            </label>
-            <span className="font-mono text-cyan-300">{config.num_qubits}</span>
-          </div>
-          <input
-            id="num-qubits"
-            type="range"
-            min={64}
-            max={4096}
-            step={64}
-            value={config.num_qubits}
-            onChange={(e) =>
-              onChange({ ...config, num_qubits: Number(e.target.value) })
-            }
-            className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-cyan-400"
-          />
-          <div className="mt-1 flex justify-between text-[10px] text-slate-500">
-            <span>64</span>
-            <span>512 (default)</span>
-            <span>4096</span>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] md:grid-cols-2 md:divide-x md:divide-y-0">
+        {/* Group 1: Transmission */}
+        <div className="space-y-4 p-5">
+          <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            1. Transmission
+          </h3>
 
-        {/* Eve Interception Probability */}
-        <div>
-          <div className="flex items-center justify-between text-xs">
-            <label htmlFor="eve-prob" className="font-medium text-slate-300">
-              Eve Interception Probability
-            </label>
-            <span
-              className={`font-mono font-semibold ${
-                config.eve_probability > 0 ? 'text-red-400' : 'text-emerald-400'
-              }`}
-            >
-              {Math.round(config.eve_probability * 100)}%
-            </span>
-          </div>
-          <input
-            id="eve-prob"
-            type="range"
-            min={0}
-            max={100}
-            step={5}
-            value={Math.round(config.eve_probability * 100)}
-            onChange={(e) =>
-              onChange({
-                ...config,
-                eve_probability: Number(e.target.value) / 100,
-              })
-            }
-            className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-red-400"
-          />
-          <div className="mt-1 flex justify-between text-[10px] text-slate-500">
-            <span>0% (No Eve)</span>
-            <span>50%</span>
-            <span>100% (Full)</span>
-          </div>
-        </div>
-
-        {/* Verification Sample Percentage */}
-        <div>
-          <div className="flex items-center justify-between text-xs">
-            <label htmlFor="sample-frac" className="font-medium text-slate-300">
-              Verification Sample Fraction
-            </label>
-            <span className="font-mono text-cyan-300">
-              {Math.round(config.sample_fraction * 100)}%
-            </span>
-          </div>
-          <input
-            id="sample-frac"
-            type="range"
-            min={10}
-            max={50}
-            step={5}
-            value={Math.round(config.sample_fraction * 100)}
-            onChange={(e) =>
-              onChange({
-                ...config,
-                sample_fraction: Number(e.target.value) / 100,
-              })
-            }
-            className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-cyan-400"
-          />
-          <div className="mt-1 flex justify-between text-[10px] text-slate-500">
-            <span>10%</span>
-            <span>25% (default)</span>
-            <span>50%</span>
-          </div>
-        </div>
-
-        {/* Simulation Mode & Channel Noise Toggle */}
-        <div className="flex flex-col justify-between rounded-lg border border-slate-800 bg-[#080e1a] p-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="block text-xs font-medium text-slate-200">
-                Channel Noise (AerSimulator)
-              </span>
-              <span className="text-[11px] text-slate-500">
-                {config.noise_enabled
-                  ? 'Noisy AerSimulator active'
-                  : 'Ideal noiseless simulator'}
+          <div>
+            <div className="flex items-center justify-between text-[13px]">
+              <label htmlFor="num-qubits" className="font-medium text-[var(--text-primary)]">
+                Number of qubits (N)
+              </label>
+              <span className="font-mono font-semibold tabular-nums text-[var(--accent-primary)]">
+                {config.num_qubits}
               </span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={config.noise_enabled}
-              onClick={() =>
-                onChange({ ...config, noise_enabled: !config.noise_enabled })
+            <input
+              id="num-qubits"
+              type="range"
+              min={64}
+              max={4096}
+              step={64}
+              disabled={isRunning}
+              value={config.num_qubits}
+              onChange={(e) =>
+                onChange({ ...config, num_qubits: Number(e.target.value) })
               }
-              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                config.noise_enabled ? 'bg-amber-500' : 'bg-slate-700'
-              }`}
+              className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded bg-[var(--bg-elevated)] accent-[var(--accent-primary)] disabled:opacity-50"
+            />
+            <div className="mt-1 flex justify-between font-mono text-[11px] text-[var(--text-muted)]">
+              <span>64</span>
+              <span>512 default</span>
+              <span>4096</span>
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="random-seed"
+              className="block text-[13px] font-medium text-[var(--text-primary)]"
             >
-              <span
-                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white transition ${
-                  config.noise_enabled ? 'translate-x-4' : 'translate-x-0'
-                }`}
+              Random seed (optional)
+            </label>
+            <input
+              id="random-seed"
+              type="number"
+              min={0}
+              disabled={isRunning}
+              placeholder="Leave blank for non-deterministic run"
+              value={config.random_seed ?? ''}
+              onChange={(e) => {
+                const val = e.target.value.trim();
+                onChange({
+                  ...config,
+                  random_seed: val === '' ? null : Math.max(0, parseInt(val, 10) || 0),
+                });
+              }}
+              className="mt-1.5 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-1.5 font-mono text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none disabled:opacity-50"
+            />
+          </div>
+        </div>
+
+        {/* Group 2: Eavesdropping */}
+        <div className="space-y-4 p-5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              2. Eavesdropping (Eve)
+            </h3>
+            <label className="flex cursor-pointer items-center gap-2 text-[12px] font-medium text-[var(--text-secondary)]">
+              <input
+                type="checkbox"
+                checked={eveEnabled}
+                disabled={isRunning}
+                onChange={(e) =>
+                  onChange({
+                    ...config,
+                    eve_probability: e.target.checked ? 0.5 : 0.0,
+                  })
+                }
+                className="h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-[var(--accent-primary)]"
               />
-            </button>
-          </div>
-        </div>
-
-        {/* Depolarizing & Readout Noise */}
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label
-              htmlFor="depol-err"
-              className="block text-xs font-medium text-slate-300"
-            >
-              Depolarizing (%)
+              Enable Eve
             </label>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between text-[13px]">
+              <label htmlFor="eve-prob" className="font-medium text-[var(--text-primary)]">
+                Intercept-resend probability
+              </label>
+              <span
+                className="font-mono font-semibold tabular-nums"
+                style={{
+                  color: eveEnabled ? 'var(--status-error)' : 'var(--status-success)',
+                }}
+              >
+                {Math.round(config.eve_probability * 100)}%
+              </span>
+            </div>
             <input
-              id="depol-err"
-              type="number"
+              id="eve-prob"
+              type="range"
               min={0}
-              max={25}
-              step={0.5}
-              disabled={!config.noise_enabled}
-              value={Number((config.depolarizing_error * 100).toFixed(1))}
+              max={100}
+              step={5}
+              disabled={isRunning}
+              value={Math.round(config.eve_probability * 100)}
               onChange={(e) =>
                 onChange({
                   ...config,
-                  depolarizing_error: Math.max(0, Math.min(0.5, Number(e.target.value) / 100)),
+                  eve_probability: Number(e.target.value) / 100,
                 })
               }
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#080e1a] px-2.5 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-40"
+              className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded bg-[var(--bg-elevated)] accent-[var(--accent-primary)] disabled:opacity-50"
             />
+            <div className="mt-1 flex justify-between font-mono text-[11px] text-[var(--text-muted)]">
+              <span>0% (No Eve)</span>
+              <span>50%</span>
+              <span>100%</span>
+            </div>
           </div>
-          <div>
-            <label
-              htmlFor="readout-err"
-              className="block text-xs font-medium text-slate-300"
-            >
-              Readout Err (%)
-            </label>
-            <input
-              id="readout-err"
-              type="number"
-              min={0}
-              max={25}
-              step={0.5}
-              disabled={!config.noise_enabled}
-              value={Number((config.readout_error * 100).toFixed(1))}
-              onChange={(e) =>
-                onChange({
-                  ...config,
-                  readout_error: Math.max(0, Math.min(0.5, Number(e.target.value) / 100)),
-                })
-              }
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#080e1a] px-2.5 py-1.5 font-mono text-xs text-slate-100 disabled:opacity-40"
-            />
-          </div>
-        </div>
 
-        {/* Optional Random Seed */}
-        <div>
-          <label
-            htmlFor="random-seed"
-            className="block text-xs font-medium text-slate-300"
-          >
-            Random Seed (Optional)
-          </label>
-          <input
-            id="random-seed"
-            type="number"
-            min={0}
-            placeholder="Random if blank"
-            value={config.random_seed ?? ''}
-            onChange={(e) => {
-              const val = e.target.value.trim();
-              onChange({
-                ...config,
-                random_seed: val === '' ? null : Math.max(0, parseInt(val, 10) || 0),
-              });
-            }}
-            className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#080e1a] px-3 py-1.5 font-mono text-xs text-slate-100 placeholder:text-slate-600"
-          />
+          <p className="text-[12px] text-[var(--text-secondary)]">
+            Eve measures intercepted qubits in a random Z/X basis and forwards replacement qubits, introducing ~25% QBER per intercepted bit.
+          </p>
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-800/80 pt-4">
-        <button
-          type="button"
-          onClick={onRun}
-          disabled={isRunning}
-          className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <Play className="h-3.5 w-3.5 fill-current" />
-          {isRunning ? 'Running Simulation...' : 'Run Simulation'}
-        </button>
+      <div className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] md:grid-cols-2 md:divide-x md:divide-y-0">
+        {/* Group 3: Channel Noise */}
+        <div className="space-y-4 p-5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              3. Channel Noise (AerSimulator)
+            </h3>
+            <label className="flex cursor-pointer items-center gap-2 text-[12px] font-medium text-[var(--text-secondary)]">
+              <input
+                type="checkbox"
+                checked={config.noise_enabled}
+                disabled={isRunning}
+                onChange={(e) =>
+                  onChange({ ...config, noise_enabled: e.target.checked })
+                }
+                className="h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-[var(--accent-primary)]"
+              />
+              Enable noise
+            </label>
+          </div>
 
-        <button
-          type="button"
-          onClick={onReset}
-          disabled={isRunning}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/60 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset
-        </button>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="depol-err"
+                className="block text-[12px] font-medium text-[var(--text-primary)]"
+              >
+                Depolarizing error (%)
+              </label>
+              <input
+                id="depol-err"
+                type="number"
+                min={0}
+                max={25}
+                step={0.5}
+                disabled={!config.noise_enabled || isRunning}
+                value={Number((config.depolarizing_error * 100).toFixed(1))}
+                onChange={(e) =>
+                  onChange({
+                    ...config,
+                    depolarizing_error: Math.max(
+                      0,
+                      Math.min(0.5, Number(e.target.value) / 100)
+                    ),
+                  })
+                }
+                className="mt-1.5 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 py-1.5 font-mono text-[12px] tabular-nums text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none disabled:opacity-45"
+              />
+            </div>
 
-        <button
-          type="button"
-          onClick={onExport}
-          disabled={!hasResult}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/60 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-40"
-        >
-          <Download className="h-3.5 w-3.5" />
-          Export Results
-        </button>
+            <div>
+              <label
+                htmlFor="readout-err"
+                className="block text-[12px] font-medium text-[var(--text-primary)]"
+              >
+                Readout error (%)
+              </label>
+              <input
+                id="readout-err"
+                type="number"
+                min={0}
+                max={25}
+                step={0.5}
+                disabled={!config.noise_enabled || isRunning}
+                value={Number((config.readout_error * 100).toFixed(1))}
+                onChange={(e) =>
+                  onChange({
+                    ...config,
+                    readout_error: Math.max(
+                      0,
+                      Math.min(0.5, Number(e.target.value) / 100)
+                    ),
+                  })
+                }
+                className="mt-1.5 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 py-1.5 font-mono text-[12px] tabular-nums text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none disabled:opacity-45"
+              />
+            </div>
+          </div>
+        </div>
 
-        <button
-          type="button"
-          onClick={onToggleTechDetails}
-          disabled={!hasResult}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition disabled:opacity-40 ${
-            showTechDetails
-              ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'
-              : 'border-slate-700 bg-slate-800/60 text-slate-200 hover:bg-slate-800'
-          }`}
-        >
-          <FileCode2 className="h-3.5 w-3.5" />
-          {showTechDetails ? 'Hide Technical Details' : 'View Technical Details'}
-        </button>
+        {/* Group 4: Security Verification */}
+        <div className="space-y-4 p-5">
+          <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            4. Security Verification
+          </h3>
+
+          <div>
+            <div className="flex items-center justify-between text-[13px]">
+              <label htmlFor="sample-frac" className="font-medium text-[var(--text-primary)]">
+                Verification sample percentage
+              </label>
+              <span className="font-mono font-semibold tabular-nums text-[var(--accent-primary)]">
+                {Math.round(config.sample_fraction * 100)}%
+              </span>
+            </div>
+            <input
+              id="sample-frac"
+              type="range"
+              min={10}
+              max={50}
+              step={5}
+              disabled={isRunning}
+              value={Math.round(config.sample_fraction * 100)}
+              onChange={(e) =>
+                onChange({
+                  ...config,
+                  sample_fraction: Number(e.target.value) / 100,
+                })
+              }
+              className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded bg-[var(--bg-elevated)] accent-[var(--accent-primary)] disabled:opacity-50"
+            />
+          </div>
+
+          <div className="flex items-center justify-between rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-2 text-[12px]">
+            <span className="text-[var(--text-secondary)]">
+              Reference QBER threshold (Shor–Preskill)
+            </span>
+            <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
+              11.0% (read-only)
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Action Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-main)] px-5 py-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onRun}
+            disabled={isRunning}
+            className="inline-flex items-center gap-2 rounded-md bg-[var(--accent-primary)] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            {isRunning ? 'Running simulation...' : 'Run simulation'}
+          </button>
+
+          <button
+            type="button"
+            onClick={onReset}
+            disabled={isRunning}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-50"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onExport}
+            disabled={!hasResult}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export JSON
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTechDetails}
+            disabled={!hasResult}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-40"
+          >
+            <FileCode2 className="h-3.5 w-3.5" />
+            {showTechDetails ? 'Hide details' : 'Technical details'}
+          </button>
+        </div>
       </div>
     </section>
   );

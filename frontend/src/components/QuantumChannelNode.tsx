@@ -14,56 +14,46 @@ export const QuantumChannelNode: React.FC<QuantumChannelNodeProps> = ({
   const noisy = simulation?.noise_enabled ?? false;
 
   return (
-    <div className="flex flex-col rounded-xl border border-blue-500/30 bg-[#0b1220] p-4">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col justify-between rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] p-3.5">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15 text-blue-400">
-            <Radio className="h-4 w-4" />
-          </div>
-          <div>
-            <h4 className="text-sm font-semibold text-slate-100">Quantum Channel</h4>
-            <p className="text-[11px] text-slate-400">Single-Photon Link</p>
-          </div>
+          <Radio className="h-4 w-4 text-[var(--accent-secondary)]" strokeWidth={1.75} />
+          <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+            Channel
+          </span>
         </div>
         <span
-          className={`rounded px-2 py-0.5 text-[10px] font-medium ${
-            noisy
-              ? 'bg-amber-500/15 text-amber-300'
-              : 'bg-blue-500/10 text-blue-300'
-          }`}
+          className="text-[11px] font-medium"
+          style={{ color: noisy ? 'var(--status-warning)' : 'var(--text-muted)' }}
         >
           {noisy ? 'Noisy Aer' : 'Ideal'}
         </span>
       </div>
 
-      <div className="mt-3 space-y-1.5 border-t border-slate-800/80 pt-3 text-xs">
-        <div className="flex justify-between text-slate-400">
-          <span>Transmission:</span>
-          <span className="font-mono text-slate-200">
-            {isRunning
-              ? 'In Flight...'
-              : simulation
-              ? `${simulation.num_qubits} / ${simulation.num_qubits}`
-              : 'Idle'}
-          </span>
+      <dl className="mt-3 space-y-1 border-t border-[var(--border-subtle)] pt-2.5 text-[11px]">
+        <div className="flex justify-between">
+          <dt className="text-[var(--text-secondary)]">State</dt>
+          <dd className="font-mono text-[var(--text-primary)]">
+            {isRunning ? 'Running' : simulation ? 'Complete' : 'Idle'}
+          </dd>
         </div>
-        <div className="flex justify-between text-slate-400">
-          <span>Depolarizing:</span>
-          <span className="font-mono text-slate-200">
+        <div className="flex justify-between">
+          <dt className="text-[var(--text-secondary)]">Depolarizing</dt>
+          <dd className="font-mono tabular-nums text-[var(--text-primary)]">
             {simulation && simulation.noise_enabled
               ? `${(simulation.depolarizing_error * 100).toFixed(1)}%`
               : '0.0%'}
-          </span>
+          </dd>
         </div>
-        <div className="flex justify-between text-slate-400">
-          <span>Readout Err:</span>
-          <span className="font-mono text-slate-200">
+        <div className="flex justify-between">
+          <dt className="text-[var(--text-secondary)]">Readout err</dt>
+          <dd className="font-mono tabular-nums text-[var(--text-primary)]">
             {simulation && simulation.noise_enabled
               ? `${(simulation.readout_error * 100).toFixed(1)}%`
               : '0.0%'}
-          </span>
+          </dd>
         </div>
-      </div>
+      </dl>
     </div>
   );
 };
