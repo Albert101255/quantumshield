@@ -87,6 +87,8 @@ class SimulationResponse(BaseModel):
     verification_sample_size: int
     verification_errors: int
     qber: float
+    qber_ci_lower: float
+    qber_ci_upper: float
     qber_threshold: float
     intrusion_detected: bool
     security_verdict: str

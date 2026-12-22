@@ -2,6 +2,8 @@ import React from 'react';
 
 interface QBERGaugeProps {
   qber: number;
+  ciLower: number;
+  ciUpper: number;
   threshold: number;
   sampleSize: number;
   numErrors: number;
@@ -10,6 +12,8 @@ interface QBERGaugeProps {
 
 export const QBERGauge: React.FC<QBERGaugeProps> = ({
   qber,
+  ciLower,
+  ciUpper,
   threshold,
   sampleSize,
   numErrors,
@@ -26,8 +30,8 @@ export const QBERGauge: React.FC<QBERGaugeProps> = ({
           <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
             Quantum Bit Error Rate (QBER)
           </h3>
-          <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-            {numErrors} mismatched of {sampleSize} sampled verification bits
+          <p className="mt-0.5 font-mono text-[12px] tabular-nums text-[var(--text-secondary)]">
+            {numErrors} errors / {sampleSize} sampled bits · 95% CI [{ciLower.toFixed(2)}% – {ciUpper.toFixed(2)}%]
           </p>
         </div>
         <span
@@ -68,7 +72,7 @@ export const QBERGauge: React.FC<QBERGaugeProps> = ({
       </div>
 
       <p className="mt-3 border-t border-[var(--border-subtle)] pt-3 text-[12px] text-[var(--text-secondary)]">
-        QBER measures the fraction of matching-basis bits that disagree between Alice and Bob. Values at or above {threshold.toFixed(1)}% indicate likely eavesdropping or excessive channel noise.
+        QBER is estimated from a finite verification sample ({sampleSize} bits). Smaller samples carry wider statistical uncertainty (95% Wilson CI); values at or above {threshold.toFixed(1)}% trigger abort.
       </p>
     </div>
   );

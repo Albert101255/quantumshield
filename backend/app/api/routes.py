@@ -85,9 +85,12 @@ def run_noise_comparison(req: NoiseComparisonRequest) -> NoiseComparisonResponse
 
 
 @router.post("/otp/encrypt", response_model=OTPEncryptResponse)
-def otp_encrypt_endpoint(req: OTPEncryptRequest) -> OTPEncryptResponse:
+def otp_encrypt_endpoint(
+    req: OTPEncryptRequest,
+    db: Session = Depends(get_db),
+) -> OTPEncryptResponse:
     try:
-        return encrypt_with_session_otp(req)
+        return encrypt_with_session_otp(req, db)
     except LookupError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -106,9 +109,12 @@ def otp_encrypt_endpoint(req: OTPEncryptRequest) -> OTPEncryptResponse:
 
 
 @router.post("/otp/decrypt", response_model=OTPDecryptResponse)
-def otp_decrypt_endpoint(req: OTPDecryptRequest) -> OTPDecryptResponse:
+def otp_decrypt_endpoint(
+    req: OTPDecryptRequest,
+    db: Session = Depends(get_db),
+) -> OTPDecryptResponse:
     try:
-        return decrypt_with_session_otp(req)
+        return decrypt_with_session_otp(req, db)
     except LookupError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

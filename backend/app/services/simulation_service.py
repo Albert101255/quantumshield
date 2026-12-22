@@ -148,8 +148,9 @@ def execute_and_record_simulation(
     db.add(record)
     db.commit()
 
-    # Cache key in memory for optional OTP demo
+    # Cache sealed key in SQLite OTP session store for optional OTP demo
     session_key_store.save_session(
+        db=db,
         simulation_id=sim_id,
         final_key_bits=sim.verification.alice_final_key,
         security_verdict=sim.audit.security_verdict,
@@ -200,6 +201,8 @@ def execute_and_record_simulation(
         verification_sample_size=sim.verification.sample_size,
         verification_errors=sim.verification.num_errors,
         qber=sim.audit.qber,
+        qber_ci_lower=sim.audit.qber_ci_lower,
+        qber_ci_upper=sim.audit.qber_ci_upper,
         qber_threshold=sim.audit.qber_threshold,
         intrusion_detected=sim.audit.intrusion_detected,
         security_verdict=sim.audit.security_verdict,
@@ -279,9 +282,9 @@ def execute_noise_comparison(req: NoiseComparisonRequest) -> NoiseComparisonResp
     )
 
 
-def encrypt_with_session_otp(req: OTPEncryptRequest) -> OTPEncryptResponse:
+def encrypt_with_session_otp(req: OTPEncryptRequest, db: Session) -> OTPEncryptResponse:
     """Encrypt plaintext using the session's distilled BB84 key (single-use)."""
-    state = session_key_store.get_session(req.simulation_id)
+    state = session_key_store.get_session(db, req.simulation_id)
     if state is None:
         raise LookupError(
             "Simulation session key not found or expired. Run a new simulation."
@@ -297,7 +300,7 @@ def encrypt_with_session_otp(req: OTPEncryptRequest) -> OTPEncryptResponse:
         )
 
     ciphertext, used_key = otp_encrypt(req.plaintext, state.final_key_bits)
-    session_key_store.mark_consumed(req.simulation_id, used_key)
+    session_key_store.mark_consumed(db, req.simulation_id, used_key)
 
     preview_bits = "".join(str(b) for b in used_key[:32])
     if len(used_key) > 32:
@@ -313,9 +316,9 @@ def encrypt_with_session_otp(req: OTPEncryptRequest) -> OTPEncryptResponse:
     )
 
 
-def decrypt_with_session_otp(req: OTPDecryptRequest) -> OTPDecryptResponse:
+def decrypt_with_session_otp(req: OTPDecryptRequest, db: Session) -> OTPDecryptResponse:
     """Decrypt ciphertext using the exact key slice consumed during encryption."""
-    state = session_key_store.get_session(req.simulation_id)
+    state = session_key_store.get_session(db, req.simulation_id)
     if state is None:
         raise LookupError(
             "Simulation session key not found or expired. Run a new simulation."

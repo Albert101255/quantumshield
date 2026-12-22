@@ -116,6 +116,8 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <QBERGauge
               qber={result.qber}
+              ciLower={result.qber_ci_lower}
+              ciUpper={result.qber_ci_upper}
               threshold={result.qber_threshold}
               sampleSize={result.verification_sample_size}
               numErrors={result.verification_errors}

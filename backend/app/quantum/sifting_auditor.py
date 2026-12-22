@@ -23,6 +23,7 @@ classical channel:
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 import numpy as np
 
 QBER_THRESHOLD_PERCENT: float = 11.0
@@ -50,6 +51,8 @@ class SampleVerificationResult:
 @dataclass
 class SecurityAuditResult:
     qber: float
+    qber_ci_lower: float
+    qber_ci_upper: float
     qber_threshold: float
     sample_size: int
     num_errors: int
@@ -149,6 +152,30 @@ def sample_bits(
     )
 
 
+def wilson_confidence_interval(
+    num_errors: int,
+    sample_size: int,
+    z: float = 1.96,
+) -> tuple[float, float]:
+    """
+    Compute the 95% Wilson score confidence interval (in %) for QBER.
+
+    Wilson intervals remain well-behaved for small samples and 0% observed error.
+    """
+    if sample_size <= 0:
+        return 0.0, 100.0
+    p = num_errors / sample_size
+    z2 = z * z
+    denom = 1.0 + z2 / sample_size
+    center = (p + z2 / (2.0 * sample_size)) / denom
+    half_width = (
+        z * math.sqrt((p * (1.0 - p) + z2 / (4.0 * sample_size)) / sample_size)
+    ) / denom
+    lower = max(0.0, (center - half_width) * 100.0)
+    upper = min(100.0, (center + half_width) * 100.0)
+    return round(lower, 2), round(upper, 2)
+
+
 def audit_security(
     qber: float,
     sample_size: int,
@@ -161,9 +188,13 @@ def audit_security(
     Boundary rule: QBER < threshold -> SAFE; QBER >= threshold -> ABORT.
     If sample_size == 0, abort because no verification bits were checked.
     """
+    ci_lower, ci_upper = wilson_confidence_interval(num_errors, sample_size)
+
     if sample_size == 0:
         return SecurityAuditResult(
             qber=qber,
+            qber_ci_lower=0.0,
+            qber_ci_upper=100.0,
             qber_threshold=threshold,
             sample_size=0,
             num_errors=0,
@@ -179,6 +210,8 @@ def audit_security(
     if qber >= threshold:
         return SecurityAuditResult(
             qber=qber,
+            qber_ci_lower=ci_lower,
+            qber_ci_upper=ci_upper,
             qber_threshold=threshold,
             sample_size=sample_size,
             num_errors=num_errors,
@@ -186,15 +219,17 @@ def audit_security(
             security_verdict="ABORT",
             verdict_label="ABORT / INTRUSION DETECTED",
             reason=(
-                f"Observed QBER ({qber:.2f}%) meets or exceeds the {threshold:.1f}% "
-                f"Shor-Preskill reference threshold ({num_errors}/{sample_size} "
-                f"verification bits mismatched). Potential eavesdropper or excessive "
-                f"channel noise detected; key discarded."
+                f"Observed QBER ({qber:.2f}%, 95% CI [{ci_lower:.2f}%, {ci_upper:.2f}%]) "
+                f"meets or exceeds the {threshold:.1f}% Shor-Preskill reference threshold "
+                f"({num_errors}/{sample_size} verification bits mismatched). Potential "
+                f"eavesdropper or excessive channel noise detected; key discarded."
             ),
         )
 
     return SecurityAuditResult(
         qber=qber,
+        qber_ci_lower=ci_lower,
+        qber_ci_upper=ci_upper,
         qber_threshold=threshold,
         sample_size=sample_size,
         num_errors=num_errors,
@@ -202,8 +237,9 @@ def audit_security(
         security_verdict="SAFE",
         verdict_label="ACCEPT / SAFE TO DISTILL",
         reason=(
-            f"Observed QBER ({qber:.2f}%) is below the {threshold:.1f}% "
-            f"Shor-Preskill reference threshold ({num_errors}/{sample_size} "
-            f"verification bits mismatched). Key is safe for educational distillation."
+            f"Observed QBER ({qber:.2f}%, 95% CI [{ci_lower:.2f}%, {ci_upper:.2f}%]) "
+            f"is below the {threshold:.1f}% Shor-Preskill reference threshold "
+            f"({num_errors}/{sample_size} verification bits mismatched). "
+            f"Remaining bits form a simulated demonstration key (without error correction or privacy amplification)."
         ),
     )

@@ -45,3 +45,27 @@ class SimulationRecord(Base):
     verdict_reason = Column(Text, nullable=False)
     execution_time_ms = Column(Float, nullable=False)
     protocol_summary_json = Column(Text, nullable=False)
+
+
+class OTPSessionRecord(Base):
+    """
+    Ephemeral SQLite-backed store for active OTP demonstration sessions.
+
+    Separated from `simulations` history; stores sealed (HMAC-keyed stream
+    cipher) key payloads with an explicit expiration timestamp so sessions
+    survive server restarts without persisting plaintext keys.
+    """
+
+    __tablename__ = "otp_sessions"
+
+    simulation_id = Column(String(36), primary_key=True, index=True)
+    sealed_final_key = Column(Text, nullable=False)
+    security_verdict = Column(String(16), nullable=False)
+    key_consumed = Column(Boolean, nullable=False, default=False)
+    sealed_used_slice = Column(Text, nullable=True)
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+    expires_at = Column(DateTime(timezone=True), nullable=False)

@@ -77,6 +77,8 @@ export interface SimulationResponse {
   verification_sample_size: number;
   verification_errors: number;
   qber: number;
+  qber_ci_lower: number;
+  qber_ci_upper: number;
   qber_threshold: number;
   intrusion_detected: boolean;
   security_verdict: 'SAFE' | 'ABORT';

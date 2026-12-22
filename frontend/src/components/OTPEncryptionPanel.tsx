@@ -121,11 +121,14 @@ export const OTPEncryptionPanel: React.FC<OTPEncryptionPanelProps> = ({
           {encryptResult && (
             <div className="grid grid-cols-1 gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] p-4 font-mono text-[12px] md:grid-cols-2">
               <div>
-                <span className="font-sans text-[11px] font-medium text-[var(--text-muted)]">
-                  Key bits used ({encryptResult.key_bits_used_count} bits)
+                <span className="font-sans text-[11px] font-medium text-[var(--status-warning)]">
+                  Educational XOR Demo — Key Preview Exposed ({encryptResult.key_bits_used_count} bits)
                 </span>
                 <p className="mt-1 break-all text-[var(--text-primary)]">
                   {encryptResult.key_bits_used_preview}
+                </p>
+                <p className="mt-1 font-sans text-[11px] text-[var(--text-muted)]">
+                  Displayed strictly for teaching bitwise XOR; real systems never expose key material to the client.
                 </p>
               </div>
               <div>
@@ -150,7 +153,7 @@ export const OTPEncryptionPanel: React.FC<OTPEncryptionPanelProps> = ({
           )}
 
           <p className="text-[11px] text-[var(--text-muted)]">
-            A One-Time Pad key must be at least as long as the message and never reused. Simulated keys do not provide real-world cryptographic security.
+            Because error correction and privacy amplification are not implemented, this remaining key is a simulated demonstration key, not a production-secure key. Keys are single-use and must be at least as long as the message.
           </p>
         </div>
       )}

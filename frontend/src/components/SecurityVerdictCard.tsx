@@ -45,7 +45,7 @@ export const SecurityVerdictCard: React.FC<SecurityVerdictCardProps> = ({ simula
       </div>
 
       <p className="mt-3 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-secondary)]">
-        Reference note: 11.0% is a simplified educational threshold (QBER &ge; 11.0% triggers ABORT) and alone does not prove practical QKD security.
+        Reference note: 11.0% is a simplified educational threshold (QBER &ge; 11.0% triggers ABORT). Without error correction or privacy amplification, the remaining bits form a simulated demonstration key, not a production-secure key.
       </p>
     </div>
   );

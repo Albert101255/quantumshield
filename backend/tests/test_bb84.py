@@ -137,6 +137,12 @@ def test_intrusion_detection_11_percent_threshold():
     assert empty_sample.intrusion_detected is True
     assert empty_sample.security_verdict == "ABORT"
 
+    # Wilson 95% CI bounds are ordered and non-trivial for finite samples
+    assert 0.0 <= below.qber_ci_lower <= below.qber <= below.qber_ci_upper <= 100.0
+    zero_err = audit_security(qber=0.0, sample_size=50, num_errors=0)
+    assert zero_err.qber_ci_lower == 0.0
+    assert zero_err.qber_ci_upper > 0.0
+
 
 # ---------------------------------------------------------------------------
 # 8. Public sample bits are removed from the final key
