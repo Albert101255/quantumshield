@@ -300,17 +300,17 @@ def encrypt_with_session_otp(req: OTPEncryptRequest, db: Session) -> OTPEncryptR
         )
 
     ciphertext, used_key = otp_encrypt(req.plaintext, state.final_key_bits)
-    session_key_store.mark_consumed(db, req.simulation_id, used_key)
-
-    preview_bits = "".join(str(b) for b in used_key[:32])
-    if len(used_key) > 32:
-        preview_bits += "..."
+    claimed = session_key_store.mark_consumed_atomic(db, req.simulation_id, used_key)
+    if not claimed:
+        raise PermissionError(
+            "One-Time Pad key has already been consumed or expired in this session. "
+            "OTP keys must never be reused; run a new simulation."
+        )
 
     return OTPEncryptResponse(
         simulation_id=req.simulation_id,
         ciphertext=ciphertext,
         key_bits_used_count=len(used_key),
-        key_bits_used_preview=preview_bits,
         remaining_key_length=len(state.final_key_bits) - len(used_key),
         encryption_status="ENCRYPTED_ONE_TIME_KEY_CONSUMED",
     )

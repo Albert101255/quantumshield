@@ -127,7 +127,6 @@ export interface OTPEncryptResponse {
   simulation_id: string;
   ciphertext: string;
   key_bits_used_count: number;
-  key_bits_used_preview: string;
   remaining_key_length: number;
   encryption_status: string;
 }

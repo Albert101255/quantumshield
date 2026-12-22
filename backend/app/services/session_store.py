@@ -1,33 +1,79 @@
 """
-Persistent Sealed Session Key Store for Educational OTP Demonstration.
-
-Replaces purely in-memory storage so OTP sessions survive server restarts
-and work across multiple worker processes sharing the SQLite database.
+Persistent Authenticated-Encryption (AES-256-GCM) OTP Session Store.
 
 Design:
-  - Stored in a dedicated `otp_sessions` table separate from `simulations`
-    history, with an explicit 24-hour TTL (`expires_at`).
-  - Key bit arrays are sealed using an HMAC-SHA256 keystream derived from
-    `settings.session_secret` and a random 16-byte salt before persistence,
-    so plaintext keys are never written to SQLite.
-  - Note: For multi-host production deployments, an external store such as
-    Redis with KMS-managed envelope encryption would be used.
+  - Uses AES-256-GCM (`cryptography.hazmat.primitives.ciphers.aead.AESGCM`)
+    with a per-record 16-byte random salt, HKDF-SHA256 key derivation from
+    `settings.session_secret`, 12-byte random nonce, and `simulation_id` as
+    associated authenticated data (AAD).
+  - Enforces a 24-hour TTL (`expires_at`) and opportunistically purges expired
+    sessions.
+  - Performs atomic conditional `UPDATE ... WHERE key_consumed = 0` so
+    concurrent requests cannot consume the same OTP key twice.
 """
 
 from __future__ import annotations
 
 import base64
-import hashlib
-import hmac
 import json
 import os
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models.simulation import OTPSessionRecord
+
+
+def _utc_now_naive() -> datetime:
+    """Return current UTC time as naive datetime for consistent SQLite comparison."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _derive_aes_key(secret: str, salt: bytes) -> bytes:
+    """Derive a 256-bit AES key from the configured secret and random salt."""
+    hkdf = HKDF(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        info=b"quantumshield-otp-session-v1",
+    )
+    return hkdf.derive(secret.encode("utf-8"))
+
+
+def seal_bits(bits: list[int], simulation_id: str, secret: str | None = None) -> str:
+    """Encrypt and authenticate a bit list using AES-256-GCM bound to simulation_id."""
+    active_secret = secret if secret is not None else settings.session_secret
+    payload = json.dumps(bits, separators=(",", ":")).encode("utf-8")
+    salt = os.urandom(16)
+    nonce = os.urandom(12)
+    key = _derive_aes_key(active_secret, salt)
+    aad = simulation_id.encode("utf-8")
+    ct = AESGCM(key).encrypt(nonce, payload, aad)
+    return base64.b64encode(salt + nonce + ct).decode("ascii")
+
+
+def unseal_bits(token: str, simulation_id: str, secret: str | None = None) -> list[int]:
+    """Decrypt and verify an AES-256-GCM sealed bit list."""
+    active_secret = secret if secret is not None else settings.session_secret
+    try:
+        raw = base64.b64decode(token.encode("ascii"), validate=True)
+        if len(raw) < 16 + 12 + 16:
+            raise ValueError("Malformed sealed session token.")
+        salt = raw[:16]
+        nonce = raw[16:28]
+        ct = raw[28:]
+        key = _derive_aes_key(active_secret, salt)
+        aad = simulation_id.encode("utf-8")
+        payload = AESGCM(key).decrypt(nonce, ct, aad)
+        return [int(b) for b in json.loads(payload.decode("utf-8"))]
+    except (InvalidTag, ValueError, json.JSONDecodeError) as exc:
+        raise ValueError("Session key integrity verification failed.") from exc
 
 
 @dataclass
@@ -39,36 +85,8 @@ class SessionKeyState:
     used_key_slice: list[int] = field(default_factory=list)
 
 
-def _derive_keystream(secret: str, salt: bytes, length: int) -> bytes:
-    """Derive a deterministic keystream of `length` bytes using HMAC-SHA256."""
-    out = bytearray()
-    counter = 0
-    secret_bytes = secret.encode("utf-8")
-    while len(out) < length:
-        msg = salt + counter.to_bytes(4, "big")
-        out.extend(hmac.new(secret_bytes, msg, hashlib.sha256).digest())
-        counter += 1
-    return bytes(out[:length])
-
-
-def _seal_bits(bits: list[int]) -> str:
-    payload = json.dumps(bits, separators=(",", ":")).encode("utf-8")
-    salt = os.urandom(16)
-    stream = _derive_keystream(settings.session_secret, salt, len(payload))
-    cipher = bytes(a ^ b for a, b in zip(payload, stream))
-    return base64.b64encode(salt + cipher).decode("ascii")
-
-
-def _unseal_bits(token: str) -> list[int]:
-    raw = base64.b64decode(token.encode("ascii"))
-    salt, cipher = raw[:16], raw[16:]
-    stream = _derive_keystream(settings.session_secret, salt, len(cipher))
-    payload = bytes(a ^ b for a, b in zip(cipher, stream))
-    return [int(b) for b in json.loads(payload.decode("utf-8"))]
-
-
 class SessionKeyStore:
-    """SQLite-backed sealed store for active BB84 OTP demonstration sessions."""
+    """SQLite-backed AES-256-GCM store for active BB84 OTP demonstration sessions."""
 
     def save_session(
         self,
@@ -77,25 +95,28 @@ class SessionKeyStore:
         final_key_bits: list[int],
         security_verdict: str,
     ) -> None:
-        now = datetime.now(timezone.utc)
+        now = _utc_now_naive()
         expires_at = now + timedelta(hours=settings.otp_session_ttl_hours)
 
-        # Clean up expired sessions opportunistically
-        db.query(OTPSessionRecord).filter(
-            OTPSessionRecord.expires_at < now
-        ).delete(synchronize_session=False)
+        try:
+            db.query(OTPSessionRecord).filter(
+                OTPSessionRecord.expires_at < now
+            ).delete(synchronize_session=False)
 
-        record = OTPSessionRecord(
-            simulation_id=simulation_id,
-            sealed_final_key=_seal_bits(final_key_bits),
-            security_verdict=security_verdict,
-            key_consumed=False,
-            sealed_used_slice=None,
-            created_at=now,
-            expires_at=expires_at,
-        )
-        db.merge(record)
-        db.commit()
+            record = OTPSessionRecord(
+                simulation_id=simulation_id,
+                sealed_final_key=seal_bits(final_key_bits, simulation_id),
+                security_verdict=security_verdict,
+                key_consumed=False,
+                sealed_used_slice=None,
+                created_at=now,
+                expires_at=expires_at,
+            )
+            db.merge(record)
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
 
     def get_session(self, db: Session, simulation_id: str) -> SessionKeyState | None:
         record = (
@@ -106,43 +127,63 @@ class SessionKeyStore:
         if record is None:
             return None
 
-        now = datetime.now(timezone.utc)
+        now = _utc_now_naive()
         expires_at = record.expires_at
-        if expires_at.tzinfo is None:
-            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if expires_at.tzinfo is not None:
+            expires_at = expires_at.astimezone(timezone.utc).replace(tzinfo=None)
+
         if expires_at < now:
             db.delete(record)
             db.commit()
             return None
 
         used_slice = (
-            _unseal_bits(record.sealed_used_slice)
+            unseal_bits(record.sealed_used_slice, simulation_id)
             if record.sealed_used_slice
             else []
         )
         return SessionKeyState(
             simulation_id=record.simulation_id,
-            final_key_bits=_unseal_bits(record.sealed_final_key),
+            final_key_bits=unseal_bits(record.sealed_final_key, simulation_id),
             security_verdict=record.security_verdict,
             key_consumed=record.key_consumed,
             used_key_slice=used_slice,
         )
 
-    def mark_consumed(
+    def mark_consumed_atomic(
         self,
         db: Session,
         simulation_id: str,
         used_slice: list[int],
-    ) -> None:
-        record = (
-            db.query(OTPSessionRecord)
-            .filter(OTPSessionRecord.simulation_id == simulation_id)
-            .first()
-        )
-        if record is not None:
-            record.key_consumed = True
-            record.sealed_used_slice = _seal_bits(used_slice)
+    ) -> bool:
+        """
+        Atomically mark a session key as consumed if not already consumed and not expired.
+
+        Returns True if this caller won the atomic update, False otherwise.
+        """
+        now = _utc_now_naive()
+        sealed_slice = seal_bits(used_slice, simulation_id)
+        try:
+            updated = (
+                db.query(OTPSessionRecord)
+                .filter(
+                    OTPSessionRecord.simulation_id == simulation_id,
+                    OTPSessionRecord.key_consumed.is_(False),
+                    OTPSessionRecord.expires_at >= now,
+                )
+                .update(
+                    {
+                        OTPSessionRecord.key_consumed: True,
+                        OTPSessionRecord.sealed_used_slice: sealed_slice,
+                    },
+                    synchronize_session=False,
+                )
+            )
             db.commit()
+            return updated == 1
+        except Exception:
+            db.rollback()
+            raise
 
 
 session_key_store = SessionKeyStore()

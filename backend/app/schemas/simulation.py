@@ -164,7 +164,6 @@ class OTPEncryptResponse(BaseModel):
     simulation_id: str
     ciphertext: str
     key_bits_used_count: int
-    key_bits_used_preview: str
     remaining_key_length: int
     encryption_status: str
 
