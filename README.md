@@ -51,24 +51,53 @@ flowchart LR
 
 ---
 
-## 3. Setup & Running
+## 3. Setup & Running Locally
 
-### Backend (Python 3.10+ / Qiskit 2.x)
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
+### Prerequisites
+- **Python 3.10–3.13** (3.11–3.13 recommended for prebuilt `qiskit` and `qiskit-aer` wheels)
+- **Node.js 18+** and **npm**
 
-### Frontend (React + Vite + Tailwind CSS)
+### Option A: Development Mode (Two Terminals)
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Albert101255/quantumshield.git
+   cd quantumshield
+   ```
+
+2. **Start the Backend (Terminal 1)**
+   ```bash
+   cd backend
+   python3 -m venv .venv
+   source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+   ```
+
+3. **Start the Frontend (Terminal 2)**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests to `http://127.0.0.1:8000`.
+
+### Option B: Single-Server Mode (Built Frontend + FastAPI)
 ```bash
-cd frontend
-npm install
-npm run dev
+cd frontend && npm install && npm run build && cd ..
+cd backend && source .venv/bin/activate
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests to `http://127.0.0.1:8000`.
+Open `http://127.0.0.1:8000` in your browser.
+
+### Option C: Docker
+```bash
+docker build -t quantumshield .
+docker run -p 8000:8000 \
+  -e QUANTUMSHIELD_ENV=production \
+  -e QUANTUMSHIELD_SESSION_SECRET="$(openssl rand -base64 32)" \
+  quantumshield
+```
 
 ### Running Tests
 ```bash
