@@ -1,5 +1,7 @@
 # QuantumShield — BB84 Quantum Key Distribution & Intrusion Detection Simulator
 
+**Live Website:** https://evaluating-larger-manager-hint.trycloudflare.com
+
 **QuantumShield** is an educational full-stack web application demonstrating the **BB84 Quantum Key Distribution (QKD)** protocol and **eavesdropper (Eve) detection** via quantum measurement disturbance, powered by **Qiskit SDK v2.x**, **Qiskit Aer**, **FastAPI**, and **React + TypeScript + Recharts**.
 
 > **Educational Disclaimer:** QuantumShield is an educational quantum computing and cybersecurity simulator. It is **not** a production-grade cryptographic system. Simulated keys do not provide real-world cryptographic security.
